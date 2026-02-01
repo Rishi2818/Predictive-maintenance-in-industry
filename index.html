@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 2rem auto;
+            width: 100%;
+            padding: 0 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid transparent;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .form-group input {
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .prediction-result {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 4px solid;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .prediction-result.normal {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f7ff 100%);
+            border-color: #0ea5e9;
+        }
+
+        .prediction-result.failure {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+        }
+
+        .result-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-icon {
+            font-size: 3rem;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+        }
+
+        .alert.error {
+            background-color: #fee;
+            border-color: #f00;
+            color: #c00;
+        }
+
+        .alert.success {
+            background-color: #efe;
+            border-color: #0f0;
+            color: #0a0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 0.5rem;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.05);
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            margin-top: auto;
+        }
+
+        .loading {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>🔧 Predictive Maintenance System</h1>
+            <p>AI-Powered Machine Failure Detection</p>
+        </header>
+
+        <div class="container">
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('predict')">💡 Predict</button>
+                <button class="tab-button" onclick="switchTab('info')">ℹ️ Model Info</button>
+                <button class="tab-button" onclick="switchTab('train')">🎓 Train</button>
+            </div>
+
+            <div id="alert"></div>
+
+            <!-- Predict Tab -->
+            <div id="predict" class="tab-content active">
+                <form onsubmit="makePrediction(event)">
+                    <div class="form-grid" id="form-inputs"></div>
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">⚡ Make Prediction</button>
+                        <button type="button" onclick="resetForm()" class="btn btn-secondary">🔄 Reset</button>
+                    </div>
+                </form>
+                <div id="prediction-result"></div>
+            </div>
+
+            <!-- Info Tab -->
+            <div id="info" class="tab-content">
+                <h2>Model Information</h2>
+                <div id="model-info-content" style="margin-top: 1.5rem;"></div>
+            </div>
+
+            <!-- Train Tab -->
+            <div id="train" class="tab-content">
+                <h2>Train New Model</h2>
+                <p style="color: #666; margin: 1.5rem 0;">Click the button below to train a new Random Forest model using the latest dataset.</p>
+                <button onclick="trainModel()" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">🎓 Train Model</button>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 Predictive Maintenance System | Powered by ML & React</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let features = [];
+
+        // Load features on page load
+        window.onload = async () => {
+            await loadFeatures();
+            await loadModelInfo();
+        };
+
+        async function loadFeatures() {
+            try {
+                const response = await fetch(`${API_URL}/features`);
+                const data = await response.json();
+                if (data.status === 'success') {
+                    features = data.features;
+                    createFormInputs();
+                }
+            } catch (error) {
+                showAlert('Failed to load features: ' + error.message, 'error');
+            }
+        }
+
+        function createFormInputs() {
+            const container = document.getElementById('form-inputs');
+            container.innerHTML = '';
+            features.forEach(feature => {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.innerHTML = `
+                    <label for="${feature}">${feature}</label>
+                    <input type="number" step="0.1" id="${feature}" placeholder="Enter value" required>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function makePrediction(event) {
+            event.preventDefault();
+            const button = event.target.querySelector('.btn-primary');
+            button.disabled = true;
+            button.textContent = '🔄 Predicting...';
+
+            try {
+                const inputValues = {};
+                features.forEach(feature => {
+                    inputValues[feature] = parseFloat(document.getElementById(feature).value);
+                });
+
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(inputValues)
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    displayPrediction(data.data);
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Prediction failed: ' + error.message, 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = '⚡ Make Prediction';
+            }
+        }
+
+        function displayPrediction(result) {
+            const resultDiv = document.getElementById('prediction-result');
+            const isFailure = result.prediction === 1;
+            resultDiv.innerHTML = `
+                <div class="prediction-result ${isFailure ? 'failure' : 'normal'}">
+                    <h2>Prediction Result</h2>
+                    <div class="result-status">
+                        <div class="status-icon">${isFailure ? '⚠️' : '✅'}</div>
+                        <h3>${result.label}</h3>
+                    </div>
+                    <div class="result-stats">
+                        <div class="stat">
+                            <span class="stat-label">Confidence</span>
+                            <span class="stat-value">${(result.confidence * 100).toFixed(2)}%</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Failure Probability</span>
+                            <span class="stat-value">${(result.failure_probability * 100).toFixed(2)}%</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Normal Probability</span>
+                            <span class="stat-value">${(result.normal_probability * 100).toFixed(2)}%</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadModelInfo() {
+            try {
+                const response = await fetch(`${API_URL}/model-info`);
+                const data = await response.json();
+                if (data.status === 'success') {
+                    displayModelInfo(data);
+                }
+            } catch (error) {
+                console.log('Model info not available yet');
+            }
+        }
+
+        function displayModelInfo(data) {
+            const content = document.getElementById('model-info-content');
+            content.innerHTML = `
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Model Type</span>
+                        <span class="info-value">${data.model_type}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Number of Trees</span>
+                        <span class="info-value">${data.n_estimators}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Features</span>
+                        <span class="info-value">${data.feature_count}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Accuracy</span>
+                        <span class="info-value">${(data.accuracy * 100).toFixed(2)}%</span>
+                    </div>
+                </div>
+                <h3 style="margin-top: 2rem;">Features Used</h3>
+                <ul style="list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    ${data.features.map(f => `<li style="padding: 0.75rem 1rem; background: #f0f4ff; border-radius: 6px; color: #667eea; font-weight: 500; border-left: 3px solid #667eea;">${f}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        async function trainModel() {
+            const button = event.target;
+            button.disabled = true;
+            button.textContent = '🔄 Training in progress...';
+
+            try {
+                const response = await fetch(`${API_URL}/train`, { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showAlert('✅ Model trained successfully!', 'success');
+                    await loadModelInfo();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Training failed: ' + error.message, 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = '🎓 Train Model';
+            }
+        }
+
+        function resetForm() {
+            features.forEach(feature => {
+                document.getElementById(feature).value = '';
+            });
+            document.getElementById('prediction-result').innerHTML = '';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.innerHTML = `<div class="alert ${type}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
